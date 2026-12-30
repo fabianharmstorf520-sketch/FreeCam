@@ -1,0 +1,32 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.19-SNAPSHOT' apply false
+}
+
+def mc = findProperty('mc') ?: '26.3'
+def apis = ['1.21.11': '0.141.7+1.21.11', '26.2': '0.161.2+26.2', '26.3': '0.170.0+26.3',
+            '26.4': '0.169.4+26.4', '26.4.1': '0.170.1+26.4.1']
+if (!apis[mc]) throw new GradleException("Unbekannte Version: $mc")
+def old = mc.startsWith('1.')
+
+apply plugin: old ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+version = "1.0.0+$mc"
+base.archivesName = 'freecam'
+
+dependencies {
+    minecraft "com.mojang:minecraft:$mc"
+    if (old) add('mappings', loom.officialMojangMappings())
+    add(old ? 'modImplementation' : 'implementation', 'net.fabricmc:fabric-loader:' + (old ? '0.19.5' : '0.20.1'))
+    add(old ? 'modImplementation' : 'implementation', "net.fabricmc.fabric-api:fabric-api:${apis[mc]}")
+}
+
+sourceSets.main.java.srcDir(old ? 'src/key121/java' : 'src/key26/java')
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mc', mc
+    filesMatching('fabric.mod.json') { expand version: project.version, mc: mc }
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = old ? 21 : 25 }

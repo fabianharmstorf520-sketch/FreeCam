@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "freecam_eigen",
+  "version": "${version}",
+  "name": "Meine Freecam",
+  "environment": "client",
+  "entrypoints": { "client": ["de.freecam.Freecam"] },
+  "mixins": ["freecam.mixins.json"],
+  "depends": { "minecraft": "${mc}", "fabricloader": ">=0.18.4", "fabric-api": "*" }
+}
